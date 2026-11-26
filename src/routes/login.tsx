@@ -55,7 +55,7 @@ function LoginPage() {
           <div className="relative">
             <img src={logo} alt="BitCups" className="h-20 max-w-[210px] object-contain object-left" />
             <p className="mt-14 text-xs font-semibold uppercase tracking-[0.25em] text-primary">Sua experiência personalizada</p>
-            <h2 className="mt-4 max-w-xs font-display text-4xl font-bold leading-tight">Tudo o que você ama, em um só lugar.</h2>
+            <h2 className="mt-4 max-w-xs font-display text-4xl font-bold leading-tight">Mais praticidade para comprar, acompanhar e aproveitar.</h2>
             <p className="mt-5 max-w-sm text-sm leading-7 text-premium-foreground/70">Entre na sua conta para acessar seus favoritos, acompanhar suas solicitações e continuar de onde parou.</p>
           </div>
           <div className="relative flex items-center gap-3 rounded-2xl border border-premium-foreground/15 bg-premium-foreground/5 p-4 text-sm">

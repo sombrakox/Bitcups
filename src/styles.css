@@ -582,3 +582,33 @@ html, body { max-width: 100%; overflow-x: clip; }
   .premium-header > nav { overscroll-behavior-inline: contain; }
   .hero-copy { inline-size: 100%; min-inline-size: 0; }
 }
+
+/* New client-supplied artwork: independent desktop/mobile composition. */
+.bitcups-new-banner { background: #211e20; min-height: 0; width: 100%; }
+.bitcups-new-banner::after { display: none; }
+.bitcups-banner-art { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-end; pointer-events: none; }
+.bitcups-new-banner .hero-photo { display: block; width: 100%; height: 100%; object-fit: contain; object-position: right center; will-change: auto; }
+.bitcups-new-banner .hero-copy { position: relative; z-index: 4; }
+.bitcups-new-banner .hero-copy > * { max-width: min(100%, 380px); }
+.bitcups-new-banner .hero-copy h1 img { max-width: 100%; }
+.bitcups-new-banner .hero-copy { padding-block: clamp(24px, 4vw, 64px); }
+.bitcups-new-banner .hero-copy .flex.flex-wrap { max-width: 100%; }
+.bitcups-collections .category-tile:hover img { transform: none; }
+.floating-whatsapp { background: #25D366; }
+.floating-whatsapp svg { flex-shrink: 0; width: 30px; height: 30px; }
+@media (min-width: 768px) {
+  .bitcups-new-banner { min-height: max(490px, 56.25vw); display: flex; align-items: center; }
+  .bitcups-new-banner .hero-copy { width: 100%; }
+  .bitcups-new-banner .hero-copy > * { max-width: min(37vw, 380px); }
+  .bitcups-new-banner .hero-copy .flex.flex-wrap { max-width: min(37vw, 380px); }
+}
+@media (max-width: 767px) {
+  .bitcups-new-banner .bitcups-banner-art { position: relative; inset: auto; order: 2; width: 100%; }
+  .bitcups-new-banner { display: flex; flex-direction: column; }
+  .bitcups-new-banner .hero-photo { width: 100%; height: auto; object-fit: contain; margin-top: -25%; }
+  .bitcups-new-banner .hero-copy { order: 1; padding: 24px 16px 0; }
+  .bitcups-new-banner .hero-copy h1 img { width: min(200px, 65vw); }
+  .bitcups-new-banner .hero-copy h2 { font-size: clamp(1.5rem, 6vw, 2rem); }
+  .bitcups-new-banner .hero-copy .flex.flex-wrap { gap: 8px; margin-top: 16px; }
+  .bitcups-new-banner .hero-copy .flex.flex-wrap > a { padding-inline: 12px; white-space: normal; }
+}

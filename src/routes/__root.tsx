@@ -10,7 +10,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { MessageCircle } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -255,7 +255,7 @@ function RootComponent() {
             aria-label="Fale com a Bitcups pelo WhatsApp"
             title="Fale com a Bitcups pelo WhatsApp"
           >
-            <MessageCircle aria-hidden="true" />
+            <WhatsAppIcon />
             <span className="floating-whatsapp-label">
               Fale conosco
             </span>

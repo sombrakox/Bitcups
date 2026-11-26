@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { categories, countOf, productLabel, useManagedProducts, type Product } from "@/lib/catalog";
+import { categories, BEST_SELLERS_COVER, countOf, productLabel, useManagedProducts, type Product } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
 import { useExpandedPanel } from "@/lib/accordion";
 
@@ -46,7 +46,7 @@ function Produtos() {
     ]}))}));
     const productMap = new Map([...categories.flatMap(c=>c.subs.flatMap(s=>s.products)),...managed].map(p=>[p.id,p]));
     const bestProducts = bestIds.map(id=>productMap.get(id)).filter((p):p is Product=>Boolean(p));
-    return [...mapped,{id:'mais-vendidos',name:'Mais vendidos',cover:bestProducts[0]?.image||categories[0]?.cover || "/favicon.png",subs:[{id:'mais-vendidos-todos',name:'Produtos mais vendidos',products:bestProducts}]}];
+    return [...mapped,{id:'mais-vendidos',name:'Mais vendidos',cover:BEST_SELLERS_COVER,subs:[{id:'mais-vendidos-todos',name:'Produtos mais vendidos',products:bestProducts}]}];
   }, [managed,bestIds]);
   const navigate = Route.useNavigate();
   const active = visibleCategories.find((c) => c.id === cat) ?? visibleCategories[0];
@@ -101,7 +101,7 @@ function Produtos() {
                         on ? "bg-accent text-accent-foreground" : "text-premium-foreground/75 hover:bg-premium-foreground/10 hover:text-premium-foreground"
                       }`}
                     >
-                      <img src={c.cover} alt="" className="h-7 w-7 shrink-0 rounded-lg object-cover sm:h-9 sm:w-9" />
+                      <img src={c.cover} alt="" className="h-7 w-7 shrink-0 rounded-lg object-contain sm:h-9 sm:w-9" />
                       <span className="min-w-0 flex-1 break-words">{c.name}</span>
                       <span className="hidden text-xs opacity-60 md:inline">{countOf(c)}</span>
                       {c.subs.length > 1 && <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />}

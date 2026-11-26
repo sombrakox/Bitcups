@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Upload, ShoppingCart, ArrowUpRight, Crown, Phone, Mail, MapPin, Clock, Instagram, Facebook, MessageCircle, ExternalLink } from "lucide-react";
-import hero from "@/assets/hero-background.jpg";
+import { ArrowRight, Upload, ShoppingCart, ArrowUpRight, Crown, Phone, Mail, MapPin, Clock, Instagram, Facebook, ExternalLink } from "lucide-react";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import heroLogo from "@/assets/logo-bitcups-hero.png";
-import { categories } from "@/lib/catalog";
+import { categories, BEST_SELLERS_COVER } from "@/lib/catalog";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -22,9 +22,11 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <>
-      <section className="relative overflow-hidden bg-premium" aria-label="Produtos personalizados BitCups">
-        <img src={hero} alt="Canecas, copos, garrafas e outros personalizados BitCups" className="hero-photo absolute inset-0 h-full w-full object-cover object-right" />
-        <div className="absolute inset-0 bg-hero" />
+      <section className="relative overflow-hidden bg-premium bitcups-new-banner" aria-label="Produtos personalizados BitCups">
+        <picture className="bitcups-banner-art">
+          <source media="(max-width: 767px)" srcSet="/colecoes/banner-mobile.webp" />
+          <img src="/colecoes/banner-desktop.webp" alt="Canecas, copos, garrafas e outros personalizados BitCups" className="hero-photo" fetchPriority="high" />
+        </picture>
         <div className="hero-copy relative mx-auto max-w-7xl px-5 py-16 text-hero-foreground md:px-8 md:py-20">
           <p className="flex items-center gap-3 text-xs font-semibold uppercase text-accent"><span className="editorial-line" />Personalizados em Salvador • BA</p>
           <h1 className="mt-6"><img src={heroLogo} alt="BitCups" className="h-auto w-64 drop-shadow-2xl md:w-96" /></h1>
@@ -46,14 +48,14 @@ function Index() {
           <Button asChild variant="link" className="px-0" data-reveal="slide-right"><Link to="/produtos">Ver todos os produtos <ArrowUpRight /></Link></Button>
         </div>
         <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {categories.map((c) => (
+          {[...categories, { id: "mais-vendidos", name: "Mais vendidos", cover: BEST_SELLERS_COVER }].map((c) => (
             <Link
               key={c.id}
               to="/produtos"
               search={{ cat: c.id }}
               className="category-tile group overflow-hidden rounded-lg border bg-card"
             >
-              <img src={c.cover} alt={c.name} loading="lazy" className="aspect-square w-full object-cover transition group-hover:scale-105" />
+              <img src={c.cover} alt={c.name} loading="lazy" className="aspect-square w-full object-contain bg-white" />
               <div className="flex items-center justify-between gap-2 p-3 md:p-4"><p className="text-sm font-semibold">{c.name}</p><ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground" /></div>
             </Link>
           ))}
@@ -117,7 +119,7 @@ function Index() {
                 <a className="social-chip" href="https://facebook.com/Bitcups" target="_blank" rel="noreferrer"><Facebook /> Facebook <span>Bitcups</span></a>
               </div>
             </div>
-            <a data-reveal="zoom" className="contact-whatsapp sm:col-span-2" href="https://wa.me/5571982602013?text=Olá%2C%20vim%20pelo%20site%20da%20Bitcups%20e%20gostaria%20de%20um%20orçamento." target="_blank" rel="noreferrer"><MessageCircle /> <span><strong>Chamar no WhatsApp</strong><small>Converse com nossa equipe e solicite seu orçamento</small></span><ArrowRight className="ml-auto" /></a>
+            <a data-reveal="zoom" className="contact-whatsapp sm:col-span-2" href="https://wa.me/5571982602013?text=Olá%2C%20vim%20pelo%20site%20da%20Bitcups%20e%20gostaria%20de%20um%20orçamento." target="_blank" rel="noreferrer"><WhatsAppIcon /> <span><strong>Chamar no WhatsApp</strong><small>Converse com nossa equipe e solicite seu orçamento</small></span><ArrowRight className="ml-auto" /></a>
           </div>
           <div data-reveal="slide-right" className="contact-map-wrap">
             <iframe title="Localização da Bitcups no Google Maps" loading="lazy" referrerPolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=40310-595%2C%20Caixa%20D%27Agua%2C%20Salvador%2C%20BA&t=&z=15&ie=UTF8&iwloc=&output=embed" />

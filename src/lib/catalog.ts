@@ -1,5 +1,4 @@
 import * as React from "react";
-import mugs from "@/assets/product-mugs.png";
 import polymer from "@/assets/product-polymer-mug.png";
 import keychains from "@/assets/product-keychains.png";
 import frames from "@/assets/product-frames.jpg";
@@ -46,25 +45,26 @@ const withDesignTopics = (id: string, name: string, products: Product[]): SubTop
   ...(products.length > 0 ? { topics: topicsByDesign(id, products) } : {}),
 });
 
+export const BEST_SELLERS_COVER = "/colecoes/mais-vendidos.webp";
 export const categories: Category[] = [
-  {id:'canecas',name:'Canecas',cover:mugs,subs:[
+  {id:'canecas',name:'Canecas',cover:"/colecoes/canecas.webp",subs:[
     {...sub('porcelana','Porcelana',[...vitrine.porcelana.flatMap(s=>s.products)]),topics:vitrine.porcelana.map((group,i)=>sub(`porcelana-tema-${i+1}`,group.name,group.products))},
     sub('polimero','Polímero',[{id:'caneca-polimero',name:'Caneca de polímero',image:polymer},...old(/caneca.*pol[ií]mero/)]),
     sub('vidro','Vidro',old(/caneca.*vidro/)),
     withDesignTopics('aluminio','Alumínio',old(/caneca.*alum[ií]nio/)),
     withDesignTopics('plastico','Plástico',old(/caneca.*(?:pl[aá]stic|gel)/)),
   ]},
-  {id:'copos',name:'Copos',cover:cups,subs:[
+  {id:'copos',name:'Copos',cover:"/colecoes/copos.webp",subs:[
     withDesignTopics('plastico','Copos plásticos',old(/copo.*pl[aá]stic/)),
     sub('vidro','Copos de vidro',old(/copo.*vidro/)),
     withDesignTopics('aluminio','Copos de alumínio',old(/copo.*alum[ií]nio/)),
     sub('termicos','Copos térmicos',[{id:'copo-termico',name:'Copo térmico personalizado',image:cups},...vitrine.copos]),
   ]},
-  {id:'garrafas-squeezes',name:'Garrafas e Squeezes',cover:bottles,subs:[
+  {id:'garrafas-squeezes',name:'Garrafas e Squeezes',cover:"/colecoes/garrafas.webp",subs:[
     sub('termicas','Garrafas térmicas',[{id:'garrafa-termica',name:'Garrafa térmica personalizada',image:bottles}]),
     sub('inox','Garrafas de inox'),sub('squeezes-plasticos','Squeezes plásticos'),sub('plasticas','Garrafas plásticas'),
   ]},
-  {id:'vestuario',name:'Vestuário',cover:shirts,subs:[
+  {id:'vestuario',name:'Vestuário',cover:"/colecoes/vestuario.webp",subs:[
     sub('camisas-basicas','Camisas básicas',[{id:'camisa',name:'Camisa personalizada',image:shirts},...vitrine.camisas]),
     sub('camisas-polo','Camisas polo'),sub('sandalias','Sandálias',[{id:'sandalia',name:'Sandália personalizada',image:sandals}]),
   ]},
@@ -72,11 +72,11 @@ export const categories: Category[] = [
     sub('aco-inox','Chaveiros de aço inox'),sub('polimero','Chaveiros de polímero'),sub('mdf','Chaveiros MDF',vitrine.maes.filter(p => /chaveiro.*mdf/i.test(p.name))),
     sub('acrilicos','Chaveiros acrílicos'),sub('outros','Outros acessórios',[{id:'chaveiro',name:'Chaveiro personalizado',image:keychains}]),
   ]},
-  {id:'quadros-decoracao',name:'Quadros e Decoração',cover:frames,subs:[
+  {id:'quadros-decoracao',name:'Quadros e Decoração',cover:"/colecoes/presentes.webp",subs:[
     sub('quadros-mdf','Quadros MDF',[{id:'quadro',name:'Quadro decorativo',image:frames}]),
     sub('azulejos','Azulejos personalizados'),sub('almofadas','Almofadas'),
   ]},
-  {id:'kits-presentes',name:'Kits e Presentes',cover:mugs,subs:[
+  {id:'kits-presentes',name:'Kits e Presentes',cover:"/colecoes/presentes.webp",subs:[
     sub('dia-das-maes','Dia das Mães',vitrine.maes.filter(p => /(?:kit|conjunto|combo|caixa|\bcx\b)/i.test(p.name))),sub('dia-dos-pais','Dia dos Pais'),
     sub('dia-dos-namorados','Dia dos Namorados'),sub('natal-ano-novo','Natal e Ano Novo'),
     sub('kit-personalizado','Kit personalizado'),
