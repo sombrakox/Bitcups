@@ -13,7 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "start": "node --env-file-if-exists=.env server-render.mjs",
-    "admin:create": "node scripts/create-admin.mjs"
+    "admin:create": "node --env-file-if-exists=.env scripts/create-admin.mjs"
   },
   "overrides": {},
   "dependencies": {

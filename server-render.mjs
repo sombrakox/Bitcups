@@ -68,4 +68,5 @@ const server = http.createServer(async (req, res) => {
   }
 });
 const port = Number(process.env.PORT || 10000);
-server.listen(port, '0.0.0.0', () => console.log(`Bitcups listening on 0.0.0.0:${port}`));
+const host = process.env.HOST || '127.0.0.1';
+server.listen(port, host, () => console.log(`Bitcups listening on ${host}:${port}`));
