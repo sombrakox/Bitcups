@@ -1,5 +1,56 @@
-import { createPool } from 'mysql2/promise';
-import { randomBytes,scryptSync } from 'node:crypto';
+import { db } from '../auth-api.mjs';
+import { randomBytes, scryptSync } from 'node:crypto';
 import { createInterface } from 'node:readline/promises';
-const rl=createInterface({input:process.stdin,output:process.stdout});
-try{const email=(await rl.question('E-mail do administrador: ')).trim().toLowerCase();const name=(await rl.question('Nome: ')).trim();const password=await rl.question('Senha forte (mínimo 12 caracteres; entrada visível): ');if(!/^\S+@\S+\.\S+$/.test(email)||name.length<2||password.length<12)throw Error('Dados inválidos');const salt=randomBytes(16).toString('hex');const hash=scryptSync(password,salt,64).toString('hex');const pool=createPool({host:process.env.DB_HOST,port:Number(process.env.DB_PORT||3306),user:process.env.DB_USER,password:process.env.DB_PASSWORD,database:process.env.DB_NAME});await pool.execute("INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'admin') ON DUPLICATE KEY UPDATE role='admin',password_hash=VALUES(password_hash)",[name,email,`scrypt:${salt}:${hash}`]);await pool.end();console.log('Administrador configurado.');}catch(e){console.error(e.message);process.exitCode=1}finally{rl.close()}
+
+const rl = createInterface({
+  input: process.stdin,
+  output: process.stdout
+});
+
+let pool;
+
+try {
+  const email = (await rl.question('E-mail: ')).trim().toLowerCase();
+  const name = (await rl.question('Nome: ')).trim();
+  const username = (await rl.question('Usuario administrativo: ')).trim();
+  const password = await rl.question('Senha forte (entrada visivel): ');
+
+  if (
+    !/^\S+@\S+\.\S+$/.test(email) ||
+    email.length > 254 ||
+    name.length < 2 ||
+    name.length > 160 ||
+    !/^[a-zA-Z0-9_.-]{3,60}$/.test(username) ||
+    password.length < 12 ||
+    password.length > 128
+  ) {
+    throw new Error('Dados invalidos');
+  }
+
+  pool = db();
+
+  const [existing] = await pool.execute(
+    'SELECT id, email, username, role FROM users WHERE email=? OR username=?',
+    [email, username]
+  );
+
+  if (existing.length) {
+    throw new Error('E-mail ou usuario ja cadastrado. Nenhuma conta foi alterada.');
+  }
+
+  const salt = randomBytes(16).toString('hex');
+  const hash = scryptSync(password, salt, 64).toString('hex');
+
+  await pool.execute(
+    "INSERT INTO users(name,username,email,password_hash,role) VALUES(?,?,?,?,'admin')",
+    [name, username, email, `scrypt:${salt}:${hash}`]
+  );
+
+  console.log('Administrador criado com sucesso.');
+} catch (e) {
+  console.error(e.message);
+  process.exitCode = 1;
+} finally {
+  rl.close();
+  if (pool) await pool.end();
+}

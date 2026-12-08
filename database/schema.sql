@@ -3,7 +3,7 @@ CREATE DATABASE IF NOT EXISTS bitcups CHARACTER SET utf8mb4 COLLATE utf8mb4_unic
 USE bitcups;
 CREATE TABLE IF NOT EXISTS users (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
- name VARCHAR(160) NOT NULL, email VARCHAR(254) NOT NULL UNIQUE,
+ name VARCHAR(160) NOT NULL, username VARCHAR(60) NULL UNIQUE, email VARCHAR(254) NOT NULL UNIQUE,
  password_hash VARCHAR(255) NOT NULL, role ENUM('customer','admin') NOT NULL DEFAULT 'customer',
  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -121,3 +121,23 @@ CREATE TABLE IF NOT EXISTS admin_recovery_audit (
  FOREIGN KEY (target_user_id) REFERENCES users(id) ON DELETE SET NULL,
  INDEX idx_admin_recovery_created (created_at)
 ) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS order_customer_details (
+    order_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+    document_type ENUM('pf','pj') NOT NULL,
+    document_number VARCHAR(14) NOT NULL,
+    company_name VARCHAR(160),
+    zip_code VARCHAR(9) NOT NULL,
+    street VARCHAR(200) NOT NULL,
+    street_number VARCHAR(20) NOT NULL,
+    complement VARCHAR(120),
+    neighborhood VARCHAR(120) NOT NULL,
+    city VARCHAR(120) NOT NULL,
+    state CHAR(2) NOT NULL,
+    notes VARCHAR(1000),
+    CONSTRAINT fk_customer_details_order
+        FOREIGN KEY (order_id)
+        REFERENCES orders(id)
+        ON DELETE CASCADE
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
