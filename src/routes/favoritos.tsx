@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Heart, MessageCircle, ShoppingCart, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { allProducts, productLabel, waLink } from "@/lib/catalog";
+import { allProducts, productLabel, waLink, useManagedProducts, type Product } from "@/lib/catalog";
 import { buildFavoritesMessage, useFavorites } from "@/lib/favorites";
 import { useCart } from "@/lib/cart";
 
@@ -23,7 +23,9 @@ export const Route = createFileRoute("/favoritos")({
 function Favoritos() {
   const { ids, toggle, clear } = useFavorites();
   const { add } = useCart();
-  const list = ids.map((id) => allProducts.find((p) => p.id === id)).filter((p) => !!p);
+  const managed = useManagedProducts();
+  const products = new Map([...allProducts, ...managed].map(p => [p.id, p]));
+  const list = ids.map(id => products.get(id)).filter((p): p is Product => Boolean(p));
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
@@ -61,7 +63,7 @@ function Favoritos() {
           </ul>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button asChild variant="whatsapp" className="btn-glow h-auto flex-1 py-4">
-              <a href={waLink(buildFavoritesMessage(ids))} target="_blank" rel="noreferrer">
+              <a href={waLink(buildFavoritesMessage(list.map(p => p.id), list))} target="_blank" rel="noreferrer">
                 <MessageCircle className="h-5 w-5" /> Enviar favoritos no WhatsApp ({list.length})
               </a>
             </Button>

@@ -4,7 +4,7 @@ import { useState, useMemo } from "react";
 import { toast } from "sonner";
 import { Minus, Plus, Trash2, MessageCircle } from "lucide-react";
 import { allProducts, useManagedProducts, productLabel, waLink } from "@/lib/catalog";
-import { buildCartMessage, useCart } from "@/lib/cart";
+import { useCart } from "@/lib/cart";
 
 export const Route = createFileRoute("/carrinho")({
   head: () => ({
@@ -45,6 +45,14 @@ function Carrinho() {
 
   async function finishOrder() {
     if (busy) return;
+    if (rows.length !== Object.keys(items).length) {
+      toast.error("Existem produtos indisponíveis ou ainda carregando no carrinho.");
+      return;
+    }
+    if (rows.length < 1 || rows.length > 40) {
+      toast.error("Cada pedido deve conter entre 1 e 40 produtos diferentes.");
+      return;
+    }
     if (!name.trim() || !/^\+?[0-9 ()-]{8,25}$/.test(phone.trim()) || !privacy) {
       toast.error("Informe nome, telefone e aceite a política de privacidade."); return;
     }
@@ -57,7 +65,7 @@ function Carrinho() {
       const response = await fetch('/api/store/quote', {method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({name:name.trim(),phone:phone.trim(),customerDetails:{documentType,document:digits,company,zip,street,number,complement,neighborhood,city,state,notes},items:rows.map(({p,q})=>({id:p.id,name:productLabel(p),quantity:q}))})});
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Não foi possível registrar o pedido');
-      const message = `${buildCartMessage(items, name)}\nTelefone: ${phone.trim()}\n${documentType==='pj'?'CNPJ':'CPF'}: ${digits}\n${company?'Empresa: '+company+'\n':''}Entrega: ${street}, ${number}${complement?', '+complement:''} - ${neighborhood}, ${city}/${state.toUpperCase()} - CEP ${zip}\n${notes?'Observações: '+notes+'\n':''}Número do pedido: #${result.orderId}\nAguardando confirmação pelo WhatsApp.`;
+      const message = `${["Olá, Bitcups! Gostaria de um orçamento:", "", ...rows.map(({p,q}) => `• ${productLabel(p)}: ${q} un.`), "", `Nome: ${name.trim()}`].join("\n")}\nTelefone: ${phone.trim()}\n${documentType==='pj'?'CNPJ':'CPF'}: ${digits}\n${company?'Empresa: '+company+'\n':''}Entrega: ${street}, ${number}${complement?', '+complement:''} - ${neighborhood}, ${city}/${state.toUpperCase()} - CEP ${zip}\n${notes?'Observações: '+notes+'\n':''}Número do pedido: #${result.orderId}\nAguardando confirmação pelo WhatsApp.`;
       const link = waLink(message);
       const opened = window.open(link,'_blank','noopener,noreferrer');
       if (!opened) { window.location.href = link; }
@@ -83,7 +91,7 @@ function Carrinho() {
                 <p className="min-w-0 flex-1 text-sm font-semibold">{productLabel(p)}</p>
                 <div className="flex items-center rounded-full border">
                   <Button variant="ghost" size="icon" aria-label="Diminuir" className="p-2" onClick={() => setQty(p.id, q - 1)}><Minus className="h-4 w-4" /></Button>
-                  <input type="number" min={1} value={q} onChange={(e) => setQty(p.id, Number(e.target.value) || 1)} className="w-12 bg-transparent text-center text-sm font-semibold outline-none" />
+                  <input type="number" min={1} max={100} value={q} onChange={(e) => setQty(p.id, Number(e.target.value) || 1)} className="w-12 bg-transparent text-center text-sm font-semibold outline-none" />
                   <Button variant="ghost" size="icon" aria-label="Aumentar" className="p-2" onClick={() => setQty(p.id, q + 1)}><Plus className="h-4 w-4" /></Button>
                 </div>
                 <Button variant="ghost" size="icon" aria-label="Remover" className="p-2 text-destructive" onClick={() => setQty(p.id, 0)}><Trash2 className="h-4 w-4" /></Button>
@@ -92,6 +100,10 @@ function Carrinho() {
           </ul>
           <p className="mt-4 text-right text-sm text-muted-foreground">{count} itens · <Button variant="link" className="h-auto p-0 underline" onClick={clear}>esvaziar</Button></p>
           <div data-reveal className="mt-6 rounded-lg bg-card p-5 shadow-card">
+            <h2 className="mb-2 text-xl font-bold">Finalizar pedido</h2>
+            <p className="mb-5 text-sm text-muted-foreground">
+              Não é necessário criar uma conta. Preencha seus dados e envie seu pedido diretamente pelo WhatsApp.
+            </p>
             <label className="text-sm font-semibold" htmlFor="checkout-name">Seu nome</label>
             <input id="checkout-name" required maxLength={160} value={name} onChange={(e) => setName(e.target.value)} className="mt-2 w-full rounded-md border bg-background px-4 py-3 outline-none focus:ring-2 focus:ring-ring" />
             <label className="mt-3 block text-sm font-semibold" htmlFor="checkout-phone">WhatsApp para contato</label>

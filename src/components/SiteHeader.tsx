@@ -98,6 +98,7 @@ export function SiteFooter() {
         <div>
           <p className="font-display text-xl font-bold">Bitcups</p>
           <p className="mt-2 opacity-70">Brindes personalizados · Salvador - BA</p>
+          <p className="mt-2 opacity-70">CNPJ: 64.116.260/0001-00</p>
         </div>
         <div className="space-y-1 opacity-90">
           <p>(71) 98260-2013</p>
