@@ -72,7 +72,7 @@ export const categories: Category[] = [
     sub('aco-inox','Chaveiros de aço inox'),sub('polimero','Chaveiros de polímero'),sub('mdf','Chaveiros MDF',vitrine.maes.filter(p => /chaveiro.*mdf/i.test(p.name))),
     sub('acrilicos','Chaveiros acrílicos'),sub('outros','Outros acessórios',[{id:'chaveiro',name:'Chaveiro personalizado',image:keychains}]),
   ]},
-  {id:'quadros-decoracao',name:'Quadros e Decoração',cover:"/colecoes/presentes.webp",subs:[
+  {id:'quadros-decoracao',name:'Quadros e Decoração',cover:"/colecoes/quadros-decoracao.webp",subs:[
     sub('quadros-mdf','Quadros MDF',[{id:'quadro',name:'Quadro decorativo',image:frames}]),
     sub('azulejos','Azulejos personalizados'),sub('almofadas','Almofadas'),
   ]},

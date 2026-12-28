@@ -1,6 +1,28 @@
-import { db,authenticated,json,body } from './auth-api.mjs';
+import { db,authenticated,json,body,clientIp,rateLimited } from './auth-api.mjs';
 import { randomUUID } from 'node:crypto';
 import legacyCatalog from './legacy-catalog.json' with { type: 'json' };
+import vitrine from './src/data/vitrine.json' with { type: 'json' };
+
+const fixedProducts = [
+ {id:'caneca-polimero',name:'Caneca de polímero'},
+ {id:'copo-termico',name:'Copo térmico personalizado'},
+ {id:'garrafa-termica',name:'Garrafa térmica personalizada'},
+ {id:'camisa',name:'Camisa personalizada'},
+ {id:'sandalia',name:'Sandália personalizada'},
+ {id:'chaveiro',name:'Chaveiro personalizado'},
+ {id:'quadro',name:'Quadro decorativo'}
+];
+
+const validCatalog = new Map([
+ ...vitrine.porcelana.flatMap(s=>s.products),
+ ...vitrine.maes,
+ ...vitrine.aluminio,
+ ...vitrine.plastico,
+ ...vitrine.copos,
+ ...vitrine.camisas,
+ ...fixedProducts
+].map(p=>[p.id,p.code ? `#${p.code} ${p.name}` : p.name]));
+
 const uploadBase=()=>resolve(process.env.UPLOAD_DIR||join(process.cwd(),'uploads'));
 
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
@@ -11,6 +33,16 @@ export async function handleStoreApi(req,res,path){if(!path.startsWith('/api/sto
  try{
  if(!['GET','POST','PATCH','DELETE'].includes(req.method))return json(res,405,{error:'Método inválido'}),true;
  if(req.method!=='GET'&&!sameOrigin(req))return json(res,403,{error:'Origem inválida'}),true;
+ if(req.method==='POST' && ['/api/store/order','/api/store/quote'].includes(path)){
+  const ip=clientIp(req);
+
+  if(await rateLimited('store-order-hour',ip,20,3600))
+   return json(res,429,{error:'Limite de pedidos atingido. Tente novamente mais tarde.'},{'retry-after':'3600'}),true;
+
+  if(await rateLimited('store-order-minute',ip,5,60))
+   return json(res,429,{error:'Muitas tentativas de pedido. Aguarde um minuto.'},{'retry-after':'60'}),true;
+ }
+
  const user=await authenticated(req);
  if(path==='/api/store/projects'&&req.method==='POST'){
   if(!user)return json(res,401,{error:'Entre na sua conta para enviar o projeto.'}),true;
@@ -78,7 +110,12 @@ export async function handleStoreApi(req,res,path){if(!path.startsWith('/api/sto
      const [dbRows]=await db().execute('SELECT id,name,price_cents FROM products WHERE id=? AND active=1 LIMIT 1',[dbId]);
      if(!dbRows.length)return json(res,400,{error:'Produto indisponível'}),true;
      lines.push({id,label:dbRows[0].name,quantity,dbId,price:dbRows[0].price_cents});
-   } else lines.push({id,label,quantity,dbId:null,price:0});
+   } else {
+     const officialLabel=validCatalog.get(id);
+     if(!officialLabel)
+      return json(res,400,{error:'Produto inexistente no catálogo'}),true;
+     lines.push({id,label:officialLabel,quantity,dbId:null,price:0});
+   }
   }
   const conn=await db().getConnection();
   try{await conn.beginTransaction();

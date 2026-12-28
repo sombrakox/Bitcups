@@ -9,7 +9,7 @@ const scrypt = promisify(scryptCallback);
 let pool;
 // Persistent, atomic limits shared across Node workers and restarts.
 const WINDOW = 15 * 60;
-function clientIp(req) {
+export function clientIp(req) {
   const remote = String(req.socket.remoteAddress || 'unknown');
   const trustedProxy = remote === '127.0.0.1' ||
     remote === '::1' ||
@@ -25,7 +25,7 @@ function clientIp(req) {
   return remote;
 }
 function limitKey(scope, value) { return createHash('sha256').update(scope + ':' + String(value)).digest('hex'); }
-async function rateLimited(scope, value, max, windowSeconds = WINDOW) {
+export async function rateLimited(scope, value, max, windowSeconds = WINDOW) {
  const key = limitKey(scope, value);
  await db().execute(`INSERT INTO auth_rate_limits (limit_key, attempts, window_started_at)
  VALUES (?, 1, NOW()) ON DUPLICATE KEY UPDATE
